@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entre harinas - Pastas Caseras</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- VARIABLES DE COLOR --- */
+        :root {
+            --verde-oliva: #b8c5a6; /* Verde oliva pastel */
+            --blanco: #ffffff;
+            --negro: #1a1a1a;
+            --dorado: #c5a059; /* Dorado elegante */
+            --dorado-oscuro: #9e7f45;
+        }
+
+        /* --- ESTILOS GENERALES --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--verde-oliva);
+            color: var(--negro);
+            font-family: 'Lora', serif;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+
+        /* --- ENCABEZADO (HEADER) --- */
+        header {
+            background-color: var(--blanco);
+            text-align: center;
+            padding: 3rem 1rem;
+            border-bottom: 5px solid var(--dorado);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        header h1 {
+            font-size: 3.5rem;
+            color: var(--negro);
+            letter-spacing: 2px;
+            margin-bottom: 0.5rem;
+        }
+
+        header p.subtitle {
+            font-size: 1.2rem;
+            color: var(--dorado-oscuro);
+            font-style: italic;
+        }
+
+        .contact-bar {
+            background-color: var(--negro);
+            color: var(--dorado);
+            text-align: center;
+            padding: 0.8rem;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        /* --- CONTENEDOR PRINCIPAL --- */
+        .container {
+            max-width: 1200px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+        }
+
+        .intro {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 1.1rem;
+        }
+
+        /* --- GRILLA DE RECETAS --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2.5rem;
+        }
+
+        .card {
+            background-color: var(--blanco);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease;
+            border: 1px solid rgba(197, 160, 89, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-img-container {
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .card-img-container img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .card-img-container:hover img {
+            transform: scale(1.05);
+        }
+
+        .img-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(26, 26, 26, 0.6);
+            color: var(--dorado);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 1rem;
+        }
+
+        .card-img-container:hover .img-overlay {
+            opacity: 1;
+        }
+
+        .card-content {
+            padding: 1.5rem;
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            color: var(--negro);
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--dorado);
+            padding-bottom: 0.5rem;
+            display: inline-block;
+        }
+
+        .recipe-text strong {
+            color: var(--dorado-oscuro);
+        }
+
+        .recipe-text p {
+            margin-bottom: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        /* Ocultar contenido extra en la tarjeta (se usa para el modal) */
+        .hidden-recipes {
+            display: none;
+        }
+
+        /* --- MODAL (VENTANA EMERGENTE) --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.7); 
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--blanco);
+            padding: 2.5rem;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            position: relative;
+            border: 3px solid var(--dorado);
+        }
+
+        .close-btn {
+            color: var(--negro);
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--dorado);
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            color: var(--negro);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .modal-body .extra-recipe {
+            background: #f9f9f9;
+            padding: 1.5rem;
+            border-left: 4px solid var(--dorado);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-body h4 {
+            color: var(--dorado-oscuro);
+            margin-bottom: 0.5rem;
+            font-size: 1.2rem;
+        }
+
+        /* --- PIE DE PÁGINA --- */
+        footer {
+            background-color: var(--negro);
+            color: var(--blanco);
+            text-align: center;
+            padding: 2rem 1rem;
+            margin-top: 4rem;
+            border-top: 5px solid var(--dorado);
+        }
+
+        footer p {
+            margin-bottom: 0.5rem;
+        }
+        
+        .whatsapp-btn {
+            display: inline-block;
+            background-color: var(--dorado);
+            color: var(--negro);
+            padding: 10px 25px;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 25px;
+            margin-top: 10px;
+            font-family: 'Playfair Display', serif;
+            transition: background-color 0.3s;
+        }
+
+        .whatsapp-btn:hover {
+            background-color: var(--dorado-oscuro);
+            color: var(--blanco);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="contact-bar">
+        📞 Contacto para encargue: 2346331416
+    </div>
+
+    <header>
+        <h1>Entre harinas</h1>
+        <p class="subtitle">Elaboradas con ingredientes seleccionados, siguiendo la tradición y el amor por la buena mesa.</p>
+    </header>
+
+    <div class="container">
+        <div class="intro">
+            <p>Descubrí el auténtico sabor de nuestras pastas caseras. Hacé clic sobre la imagen de cualquier plato para descubrir más opciones y formas de acompañar tu elección.</p>
+        </div>
+
+        <div class="grid">
+            
+            <div class="card">
+                <div class="card-img-container" onclick="openModal('modal-fideos', 'Fideos')">
+                    <img src="https://images.unsplash.com/photo-1612874742237-6526221588e3?q=80&w=800&auto=format&fit=crop" alt="Fideos con crema y panceta">
+                    <div class="img-overlay">Hacer clic para ver más recetas</div>
+                </div>
+                <div class="card-content">
+                    <h3>Fideos con crema y panceta</h3>
+                    <div class="recipe-text">
+                        <p><strong>Ingredientes:</strong> 500g de fideos Entre harinas, crema de leche, queso de rallar, queso mantecoso, sal, pimienta, panceta.</p>
+                        <p><strong>Preparación:</strong> Hervir los fideos Entre harinas. Mientras tanto, en una sartén calentar la crema de leche, salpimentar a gusto, agregar queso de rallar y mantecoso. En otra sartén fritar la panceta. Una vez listos los fideos, servir en una fuente, agregar el preparado de crema de leche y por último la panceta crocante.</p>
+                    </div>
+                </div>
+                <div id="modal-fideos" class="hidden-recipes">
+                    <div class="extra-recipe">
+                        <h4>Fideos al Pesto de Albahaca y Nuez</h4>
+                        <p><strong>Ingredientes:</strong> 500g de fideos Entre harinas, 1 atado de albahaca fresca, 50g de nueces, 1 diente de ajo, aceite de oliva virgen extra, queso parmesano rallado, sal.</p>
+                        <p><strong>Preparación:</strong> Procesar o machacar en mortero la albahaca, el ajo y las nueces agregando el aceite de oliva en hilo hasta formar una pasta. Condimentar. Colar los fideos al dente, mezclar con el pesto fuera del fuego agregando dos cucharadas del agua de cocción para darle cremosidad. Servir con abundante parmesano.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img-container" onclick="openModal('modal-rav-jq', 'Ravioles de Jamón y Queso')">
+                    <img src="https://images.unsplash.com/photo-1588013273468-315fd08ea07c?q=80&w=800&auto=format&fit=crop" alt="Ravioles de Jamón y Queso">
+                    <div class="img-overlay">Hacer clic para ver más recetas</div>
+                </div>
+                <div class="card-content">
+                    <h3>Ravioles (Jamón y Queso) a la Crema de Verdeo</h3>
+                    <div class="recipe-text">
+                        <p><strong>Ingredientes:</strong> 1 caja de ravioles Entre harinas (Jamón y Queso), 3 cebollitas de verdeo, 250ml de crema de leche, vino blanco, manteca, sal y pimienta negra.</p>
+                        <p><strong>Preparación:</strong> Picar finamente el verdeo (separar la parte blanca de la verde). Rehogar la parte blanca en manteca. Desglasar con un chorrito de vino blanco. Incorporar la crema y dejar reducir un poco. Hervir los ravioles en abundante agua salada. Al flotar, retirar con espumadera y llevarlos a la sartén. Espolvorear la parte verde cruda por encima al servir.</p>
+                    </div>
+                </div>
+                <div id="modal-rav-jq" class="hidden-recipes">
+                    <div class="extra-recipe">
+                        <h4>Ravioles Gratinados a los Cuatro Quesos</h4>
+                        <p><strong>Ingredientes:</strong> Ravioles Entre harinas (Jamón y Queso), crema de leche, queso azul, mozzarella, provolone, queso sardo rallado.</p>
+                        <p><strong>Preparación:</strong> Calentar la crema y derretir en ella el queso azul y el provolone. Hervir la pasta a punto, colocar en una fuente apta para horno. Bañar con la salsa, cubrir con mozzarella y sardo rallado. Gratinar a fuego fuerte en el horno hasta dorar.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img-container" onclick="openModal('modal-rav-jr', 'Ravioles de Jamón y Ricota')">
+                    <img src="https://images.unsplash.com/photo-1551183053-bf91a1d81141?q=80&w=800&auto=format&fit=crop" alt="Ravioles de Jamón y Ricota">
+                    <div class="img-overlay">Hacer clic para ver más recetas</div>
+                </div>
+                <div class="card-content">
+                    <h3>Ravioles (Jamón y Ricota) Fileto Clásico</h3>
+                    <div class="recipe-text">
+                        <p><strong>Ingredientes:</strong> 1 caja de ravioles Entre harinas (Jamón y Ricota), 1 lata de tomates perita, 1 diente de ajo, aceite de oliva, orégano, pimentón dulce, sal.</p>
+                        <p><strong>Preparación:</strong> Dorar el ajo picado en aceite de oliva a fuego muy bajo. Agregar los tomates triturados a mano o licuados. Condimentar con sal, orégano y pimentón. Cocinar a fuego lento por 20 minutos. Cocer los ravioles, servir y bañar con esta salsa clásica que resalta el sabor del relleno.</p>
+                    </div>
+                </div>
+                <div id="modal-rav-jr" class="hidden-recipes">
+                    <div class="extra-recipe">
+                        <h4>Ravioles con Manteca y Salvia</h4>
+                        <p><strong>Ingredientes:</strong> Ravioles Entre harinas (Jamón y Ricota), 100g de manteca, hojas frescas de salvia, pimienta negra molida.</p>
+                        <p><strong>Preparación:</strong> Mientras se hierve la pasta, derretir la manteca en una sartén grande a fuego medio hasta que tome un leve color avellana. Agregar las hojas de salvia para que queden crujientes y perfumen la materia grasa. Escurrir los ravioles, pasarlos por la sartén durante un minuto, pimentar y servir inmediatamente.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img-container" onclick="openModal('modal-sor-jq', 'Sorrentinos de Jamón y Queso')">
+                    <img src="https://images.unsplash.com/photo-1621510456681-2330135e5871?q=80&w=800&auto=format&fit=crop" alt="Sorrentinos de Jamón y Queso">
+                    <div class="img-overlay">Hacer clic para ver más recetas</div>
+                </div>
+                <div class="card-content">
+                    <h3>Sorrentinos (Jamón y Queso) en Salsa Rosa</h3>
+                    <div class="recipe-text">
+                        <p><strong>Ingredientes:</strong> Sorrentinos Entre harinas (Jamón y Queso), 200ml de salsa de tomate (fileto), 150ml de crema de leche, hojas de albahaca.</p>
+                        <p><strong>Preparación:</strong> En una olla pequeña, combinar la salsa de tomate con la crema de leche a fuego medio hasta integrar formando una salsa de color rosado brillante. No dejar que hierva a borbotones. Cocinar los sorrentinos en agua hirviendo salada, escurrir con cuidado y salsear abundantemente. Decorar con hojas de albahaca fresca.</p>
+                    </div>
+                </div>
+                <div id="modal-sor-jq" class="hidden-recipes">
+                    <div class="extra-recipe">
+                        <h4>Sorrentinos al Puerro Cremoso</h4>
+                        <p><strong>Ingredientes:</strong> Sorrentinos Entre harinas (Jamón y Queso), 2 puerros grandes, crema de leche, caldo de verduras, aceite de oliva, sal.</p>
+                        <p><strong>Preparación:</strong> Cortar el puerro en rodajas finas y sudar en aceite de oliva con un poco de sal hasta que esté transparente. Agregar un chorrito de caldo y reducir. Incorporar la crema y dejar espesar. Verter sobre los sorrentinos calientes.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img-container" onclick="openModal('modal-sor-jr', 'Sorrentinos de Jamón y Ricota')">
+                    <img src="https://images.unsplash.com/photo-1595295333158-4742f28fbd85?q=80&w=800&auto=format&fit=crop" alt="Sorrentinos de Jamón y Ricota">
+                    <div class="img-overlay">Hacer clic para ver más recetas</div>
+                </div>
+                <div class="card-content">
+                    <h3>Sorrentinos (Jamón y Ricota) con Salsa de Champiñones</h3>
+                    <div class="recipe-text">
+                        <p><strong>Ingredientes:</strong> Sorrentinos Entre harinas (Jamón y Ricota), 200g de champiñones frescos, 1 cebolla, crema de leche, vino blanco, perejil, aceite o manteca.</p>
+                        <p><strong>Preparación:</strong> Picar la cebolla y filetear los champiñones. Dorar la cebolla, añadir los hongos y cocinar hasta que suelten su agua. Desglasar con vino blanco y evaporar el alcohol. Agregar la crema, sal, pimienta y cocinar a fuego lento. Hervir los sorrentinos, emplatar, cubrir con la salsa y decorar con perejil fresco picado.</p>
+                    </div>
+                </div>
+                <div id="modal-sor-jr" class="hidden-recipes">
+                    <div class="extra-recipe">
+                        <h4>Sorrentinos a la Boloñesa Suave</h4>
+                        <p><strong>Ingredientes:</strong> Sorrentinos Entre harinas (Jamón y Ricota), carne picada magra, zanahoria rallada, cebolla picada, puré de tomate, laurel, aceite.</p>
+                        <p><strong>Preparación:</strong> Sofreír cebolla y zanahoria. Añadir la carne y cocinar hasta que cambie de color. Incorporar el tomate y la hoja de laurel. Cocinar a fuego mínimo durante 40 minutos para concentrar los sabores. Servir sobre la pasta.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-img-container" onclick="openModal('modal-sor-vr', 'Sorrentinos de Verdura con Ricota')">
+                    <img src="https://images.unsplash.com/photo-1589301760014-d929f39ce9b0?q=80&w=800&auto=format&fit=crop" alt="Sorrentinos de Verdura con Ricota">
+                    <div class="img-overlay">Hacer clic para ver más recetas</div>
+                </div>
+                <div class="card-content">
+                    <h3>Sorrentinos (Verdura y Ricota) con Bechamel y Nuez Moscada</h3>
+                    <div class="recipe-text">
+                        <p><strong>Ingredientes:</strong> Sorrentinos Entre harinas (Verdura con Ricota), 50g de manteca, 50g de harina, 500ml de leche tibia, nuez moscada, sal y pimienta blanca.</p>
+                        <p><strong>Preparación:</strong> En una cacerola, derretir la manteca y tostar ligeramente la harina (roux). Verter la leche tibia de a poco mientras se revuelve enérgicamente con batidor para evitar grumos. Cocinar hasta espesar. Condimentar con sal, pimienta y una buena cantidad de nuez moscada rallada. Salsear los sorrentinos y servir.</p>
+                    </div>
+                </div>
+                <div id="modal-sor-vr" class="hidden-recipes">
+                    <div class="extra-recipe">
+                        <h4>Sorrentinos Salteados con Cherry y Ajo</h4>
+                        <p><strong>Ingredientes:</strong> Sorrentinos Entre harinas (Verdura con Ricota), 1 taza de tomates cherry, 2 dientes de ajo, aceite de oliva abundante, albahaca fresca.</p>
+                        <p><strong>Preparación:</strong> Calentar el aceite de oliva a fuego muy bajo con los ajos enteros aplastados para perfumar el aceite. Retirar los ajos. Subir un poco el fuego y echar los tomates cherry cortados al medio. Saltear 2 minutos. Mezclar con los sorrentinos recién hervidos y decorar con hojas enteras de albahaca.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div id="recipeModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 id="modalTitle" class="modal-title"></h2>
+            <div id="modalBody" class="modal-body">
+                </div>
+        </div>
+    </div>
+
+    <footer>
+        <h2>Entre harinas</h2>
+        <p>Elaboración artesanal de pastas hechas con amor y tradicion</p>
+        <p>Chivilcoy, Buenos Aires</p>
+        <a href="https://wa.me/5492346331416" class="whatsapp-btn" target="_blank">¡Hacé tu pedido por WhatsApp!</a>
+    </footer>
+
+    <script>
+        // Función para abrir el modal y cargar el contenido correspondiente
+        function openModal(contentId, pastaName) {
+            const modal = document.getElementById("recipeModal");
+            const modalTitle = document.getElementById("modalTitle");
+            const modalBody = document.getElementById("modalBody");
+            
+            // Obtener el HTML oculto dentro de la tarjeta
+            const extraRecipesHtml = document.getElementById(contentId).innerHTML;
+            
+            // Configurar el título y el cuerpo del modal
+            modalTitle.innerText = "Más recetas para: " + pastaName;
+            modalBody.innerHTML = extraRecipesHtml;
+            
+            // Mostrar el modal
+            modal.style.display = "flex";
+        }
+
+        // Función para cerrar el modal
+        function closeModal() {
+            const modal = document.getElementById("recipeModal");
+            modal.style.display = "none";
+        }
+
+        // Cerrar modal si el usuario hace clic fuera del contenido
+        window.onclick = function(event) {
+            const modal = document.getElementById("recipeModal");
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+    </script>
+</body>
+</html>
